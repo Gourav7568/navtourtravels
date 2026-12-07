@@ -4,11 +4,12 @@ on:
   push:
    branches: 
      - main
+env:
+  IMAGE_NAME: myapp
 
 jobs:
   build:
    runs-on: ubuntu-latest
    steps:
      - name: Check code
-       run: echo "hello world"
-  
+       echo "Checking code quality..."
