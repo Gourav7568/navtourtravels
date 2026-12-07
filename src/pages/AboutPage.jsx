@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Container, Typography, Grid, Card, CardContent, Avatar, Button } from '@mui/material';
+import { Box, Container, Typography, Grid, Card,Avatar, Button } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
