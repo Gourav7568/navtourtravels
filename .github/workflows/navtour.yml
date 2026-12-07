@@ -20,12 +20,12 @@ jobs:
          node-version: '18'
      - name: Install dependencies
        run: npm install
-     - name: Install dependencies
+     - name: Build
        run: npm run build
-     - name: download artifact
-       uses: actions/download-artifact@v3
+     - name: upload artifact
+       uses: actions/upload-artifact@v3
        with:
-         name: build
+         name: builds
 
   test:
     needs: build
@@ -39,6 +39,7 @@ jobs:
           node-version: '18'
       - name: Install dependencies
         run: npm install
+
       - name: Run tests
         run: npm test
 
