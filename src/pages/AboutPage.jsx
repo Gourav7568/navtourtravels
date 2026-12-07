@@ -222,6 +222,7 @@ const AboutPage = () => {
                 </SectionTitle>
                 <Typography variant="body1" color="text.secondary" paragraph>
                   At Nav Tours And Travels, our mission is to make travel accessible, enjoyable, and meaningful for everyone. We strive to provide exceptional service, carefully curated experiences, and expert guidance to ensure that every journey is memorable and hassle-free.
+                  This servers better experiences to our clients and helps them explore the world with confidence and excitement.
                 </Typography>
                 <Typography variant="body1" color="text.secondary" paragraph>
                   We are committed to sustainable and responsible tourism practices that benefit both travelers and local communities. By working with local partners and supporting eco-friendly initiatives, we aim to preserve the beauty and cultural heritage of the destinations we visit.
