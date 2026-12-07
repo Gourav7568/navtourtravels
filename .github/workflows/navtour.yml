@@ -11,4 +11,4 @@ jobs:
    runs-on: ubuntu-latest
    steps:
      - name: Check code
-       echo "Checking code quality..."
+       run: echo "Checking code quality..."
