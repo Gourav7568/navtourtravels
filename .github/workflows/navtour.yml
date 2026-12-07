@@ -5,10 +5,10 @@ on:
    branches: 
      - main
 
+
 jobs:
   build:
    runs-on: ubuntu-latest
    steps:
      - name: Check code
-       run: echo "hello world"
-  
+       run: echo "Checking code quality..."
