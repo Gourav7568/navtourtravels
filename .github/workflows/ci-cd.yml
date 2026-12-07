@@ -10,5 +10,7 @@ jobs:
    runs-on: ubuntu-latest
    steps:
      - name: Check code
-       run: echo "hello world"
-  
+       run: |
+          echo "Checking code quality..."
+          # Add your code quality checks here
+          echo "Code quality checks completed."
