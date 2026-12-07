@@ -56,5 +56,4 @@ jobs:
       - name: Build Docker image
         run: |
               docker build -t ${{ env.IMAGE_NAME }}:${{ github.run_id }} . 
-              
               docker images
