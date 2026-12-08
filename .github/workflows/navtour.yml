@@ -65,6 +65,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+      - name: Check Images
+        run: docker images
               
   Push-image:
     runs-on: ubuntu-latest
@@ -80,5 +82,5 @@ jobs:
        - name: Push image to DockeHub
          run : |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.run_id }}
-          docker images
+          
   
