@@ -95,7 +95,7 @@ jobs:
         with:
           projectBaseDir: src
           args: >
-            #-Dsonar.organization=my-organization # For SonarQube Cloud only
+
             "-Dsonar.projectName=myorg_src"
             -Dsonar.projectKey=myorg_src
             -Dsonar.sources=.
