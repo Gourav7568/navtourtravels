@@ -45,8 +45,39 @@ jobs:
         continue-on-error: true
         run: npm test -- --watchAll=false
 
+  sonarqube-scan:
+    needs: build-artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: unzip tool install
+        run: |
+          sudo apt install unzip
+          sudo apt update
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+
+        with:
+          projectBaseDir: src
+          args: >
+            -Dsonar.organization=gourav7568
+            -Dsonar.projectKey=Gourav7568_navtourtravels
+            -Dsonar.sources=.
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
+            -Dsonar.verbose=true
+
+
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+
   build-scan-push-image:
-    needs: test
+    needs: sonarqube-scan
     runs-on: ubuntu-latest
     steps:
       - name: Check code
@@ -77,31 +108,4 @@ jobs:
         run: |
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.run_id }}
 
-  sonarqube-scan:
-    needs: build-scan-push-image
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check Code
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-      - name: unzip tool install
-        run: |
-          sudo apt install unzip
-          sudo apt update
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
-
-        with:
-          projectBaseDir: src
-          args: >
-            -Dsonar.organization=gourav7568
-            -Dsonar.projectKey=Gourav7568_navtourtravels
-            -Dsonar.sources=.
-            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
-            -Dsonar.verbose=true
-
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sonarcloud.io
+ 
