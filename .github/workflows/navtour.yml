@@ -90,17 +90,18 @@ jobs:
         run: |
           sudo apt install unzip
           sudo apt update
-      - name: Sonarqube Scan
-        uses: SonarSource/sonarqube-scan-action@v8.5.1
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+
         with:
           projectBaseDir: src
           args: >
-
-            "-Dsonar.projectName=myorg_src"
-            -Dsonar.projectKey=myorg_src
+            -Dsonar.organization=gourav7568
+            -Dsonar.projectKey=Gourav7568_navtourtravels
             -Dsonar.sources=.
             -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**
             -Dsonar.verbose=true
+
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL}}
+          SONAR_HOST_URL: https://sonarcloud.io
