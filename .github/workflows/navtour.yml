@@ -143,10 +143,16 @@ jobs:
         with:
           resource-group: ${{ vars.RESOURCE_GROUP }}
           cluster-name: ${{ vars.CLUSTER_NAME }}
-
+          use-kubelogin: 'true'
+          
       - name: Check kubectl
         run: kubectl version --client
-
+      
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'latest'
+      
       - name: Update Manifest
         run: |   # sed -> stream editor
           sed -i "s|IMAGE_PLACEHOLDER|${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}|g" k8/deployment.yml
