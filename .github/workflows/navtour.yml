@@ -149,7 +149,7 @@ jobs:
 
       - name: Update Manifest
         run: |   # sed -> stream editor
-          sed -i "s|IMAGE_PLACEHOLDER|${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}|g" k8/deployment.yaml
+          sed -i "s|IMAGE_PLACEHOLDER|${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}|g" k8/deployment.yml
 
       - name: Deploy
         run: |
