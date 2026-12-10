@@ -165,4 +165,4 @@ jobs:
 
       - name: Verify Rollout
         run: |
-          kubectl rollout status deployment/navtourtravels
+          kubectl rollout status deployment/travel-deployment
