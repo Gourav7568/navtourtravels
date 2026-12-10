@@ -138,13 +138,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Set cluster
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ vars.RESOURCE_GROUP }}
-          cluster-name: ${{ vars.CLUSTER_NAME }}
-          use-kubelogin: 'true'
-          
       - name: Check kubectl
         run: kubectl version --client
       
@@ -152,6 +145,13 @@ jobs:
         uses: azure/use-kubelogin@v1
         with:
           kubelogin-version: 'latest'
+      
+      - name: Set cluster
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ vars.RESOURCE_GROUP }}
+          cluster-name: ${{ vars.CLUSTER_NAME }}
+          use-kubelogin: 'true'      
       
       - name: Update Manifest
         run: |   # sed -> stream editor
