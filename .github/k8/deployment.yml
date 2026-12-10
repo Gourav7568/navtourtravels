@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: travel-deployment
+  labels:
+    app: navtour
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: navtour
+  template:
+    metadata:
+      labels:
+        app: navtour
+    spec:
+      containers:
+        - name: navtour
+          image: IMAGE_PLACEHOLDER
+          ports:
+            - containerPort: 80
