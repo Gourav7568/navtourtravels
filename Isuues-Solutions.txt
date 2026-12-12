@@ -1,0 +1,181 @@
+------------------------- Problem And Solution ------------------------------------
+
+##################### 1. ESLint Error During React Build ####################
+
+**Error:** `Treating warnings as errors because process.env.CI = true`
+
+**Issue:** While building my React application in GitHub Actions, the pipeline failed because ESLint detected an unused import (`CardContent`) in `AboutPage.jsx`.
+
+**Solution:** I identified the unused import and removed it from the source code. This resolved the linting issue and allowed the React build to proceed successfully.
+
+################# 2. Artifact Upload Failure #############################
+
+**Error:** `Input required and not supplied: path`
+
+**Issue:** While uploading build artifacts using `actions/upload-artifact`, the pipeline failed because I provided the artifact name but forgot to specify the artifact directory.
+
+**Solution:** I added `path: build/` to the action configuration so GitHub Actions could locate and upload the React build artifacts.
+
+################# 3. Docker Image Not Found Between Jobs  #####################
+
+**Error:** `No such image` / `MANIFEST_UNKNOWN`
+
+**Issue:** Initially, I created separate GitHub Actions jobs for Docker Build, Trivy Scan, and Docker Push. The Trivy and Push jobs couldn't find the Docker image created in the Build job because GitHub-hosted runners are isolated.
+
+**Solution:** I combined Docker Build, Trivy Scan, and Docker Push into a single job. This allowed all three steps to use the same locally built Docker image.
+
+I also learned that Docker images can be shared between jobs using container registries or Docker image artifacts.
+
+###################### 4. Trivy Security Scan Failure ###############3
+
+**Error:** `13 HIGH vulnerabilities detected`
+
+**Issue:** During Docker image scanning, Trivy identified vulnerabilities in Alpine Linux packages such as BusyBox, OpenSSL, and libxml2.
+
+**Solution:** I investigated the vulnerable packages and their fixed versions. I updated the Dockerfile to use newer Node.js and Nginx base images and added Alpine package upgrades.
+
+I also learned how `exit-code: 1` blocks the pipeline when vulnerabilities are detected, while `exit-code: 0` allows the pipeline to continue.
+
+############# 5. SonarCloud Analysis Conflict ##################
+
+**Error:** `You are running CI analysis while Automatic Analysis is enabled.`
+
+**Issue:** My SonarCloud project had Automatic Analysis enabled while GitHub Actions was also triggering SonarCloud analysis. These two analysis methods conflicted.
+
+**Solution:** I disabled Automatic Analysis in SonarCloud and continued using GitHub Actions-based analysis.
+
+After this change, the SonarCloud scanner executed successfully.
+
+########### 6. SonarCloud Quality Gate Configuration ###############
+
+**Issue:** Initially, the SonarCloud scanner completed successfully, but the logs showed `Quality Gate check disabled - skipping`.
+
+**Solution:** I enabled Quality Gate enforcement using `sonar.qualitygate.wait=true`.
+
+After implementing this, my pipeline successfully checked the Quality Gate and returned:
+
+**`QUALITY GATE STATUS: PASSED`**
+
+This ensured that the Docker build job could depend on the successful completion of SonarCloud quality checks.
+
+############# 7. Azure OIDC Authentication Failure #####################
+
+**Error:** `Failed to fetch federated token from GitHub`
+
+**Issue:** While authenticating GitHub Actions to Azure using OIDC, the pipeline failed because the workflow didn't have permission to request an OIDC token.
+
+**Solution:** I added the following permissions to the deployment job:
+
+- `id-token: write`
+- `contents: read`
+
+I used `azure/login@v2` with the Azure client ID, tenant ID, and subscription ID.
+
+This resolved the authentication issue without requiring a client secret.
+
+##################### 8. AKS Authorization Failure ###########################
+
+**Error:** `AuthorizationFailed: listClusterUserCredential/action`
+
+**Issue:** Azure authentication succeeded, but my service principal didn't have sufficient permissions to retrieve AKS cluster credentials.
+
+**Solution:** I identified the missing Azure RBAC permission and assigned the **Azure Kubernetes Service Cluster User Role** to the service principal.
+
+This allowed GitHub Actions to retrieve the AKS credentials and proceed with cluster configuration.
+
+############ 9. Kubernetes Deployment Manifest Not Found  ################
+
+**Error:** `sed: can't read k8/deployment.yaml: No such file or directory`
+
+**Issue:** My GitHub Actions workflow referenced an incorrect Kubernetes deployment manifest path.
+
+**Solution:** I checked the repository directory structure and corrected the manifest path to `k8/deployment.yml`.
+
+I also ensured that `actions/checkout@v4` was executed in the deployment job so the Kubernetes manifest files were available on the runner.
+
+############ 10. kubelogin Missing During AKS Deployment ##############
+
+**Error:** `exec: executable kubelogin not found`
+
+**Issue:** My AKS cluster uses Microsoft Entra ID authentication, but the GitHub Actions runner didn't have `kubelogin` installed.
+
+**Solution:** I added `azure/use-kubelogin@v1` to install kubelogin before running `azure/aks-set-context@v4`.
+
+I also configured `use-kubelogin: 'true'` in the AKS context action.
+
+########### 11. GITHUB_TOKEN Missing During kubelogin Installation #############
+
+**Error:** `GITHUB_TOKEN is not set, unable to resolve the latest version of kubelogin`
+
+**Issue:** The kubelogin installation action required a GitHub token to resolve the latest available kubelogin version.
+
+**Solution:** I passed the automatically generated GitHub token to the action using:
+
+`GITHUB_TOKEN: ${{ github.token }}`
+
+This allowed the kubelogin installation process to proceed.
+
+######### 12. Kubernetes Deployment Not Found During Rollout ##########
+
+**Error:** `deployments.apps "navtourtravels" not found`
+
+**Issue:** During deployment verification, Kubernetes couldn't find the Deployment named `navtourtravels` in the current namespace.
+
+**Solution:** I investigated the Deployment name and namespace using `kubectl get deployments -A`.
+
+The corrective approach was to ensure that the rollout command referenced the actual Deployment name and namespace:
+
+`kubectl rollout status deployment/navtourtravels -n production`
+
+This was the final deployment verification issue I investigated.
+
+
+-------------------- Short note of Problem and Solution ----------------------------------------
+
+While implementing a CI/CD pipeline for my React application using GitHub Actions, Docker, SonarCloud, Trivy, Azure Container Registry, and AKS, I encountered several challenges.
+
+Initially, I faced build failures due to ESLint warnings and artifact upload configuration issues, which I resolved by correcting the source code and workflow configuration.
+
+One major challenge was Docker image availability between GitHub Actions jobs. I discovered that separate jobs run on isolated runners, so the image built in one job was unavailable in another. I addressed this by combining Docker Build, Trivy Scan, and Docker Push into a single job.
+
+I also encountered security vulnerabilities during Trivy scanning. I investigated the affected Alpine Linux packages and updated the Dockerfile to use newer base images and package versions.
+
+During SonarCloud integration, I faced a conflict between Automatic Analysis and CI-based Analysis. I disabled Automatic Analysis and configured Quality Gate enforcement. After these changes, my SonarCloud analysis and Quality Gate passed successfully.
+
+During AKS deployment, I faced Azure OIDC authentication and RBAC authorization issues. I resolved them by configuring GitHub Actions token permissions and assigning the required AKS Cluster User Role to the service principal.
+
+I also encountered kubelogin installation issues and Kubernetes manifest path errors, which I addressed by correcting the action configuration and deployment file paths.
+
+These challenges helped me gain practical experience troubleshooting CI/CD pipelines, managing runner isolation, implementing security scanning, configuring Azure authentication, and deploying containerized applications to AKS.
+
+
+
+---------------------- Complete setup of Project ---------------------------------------
+
+I implemented a CI/CD pipeline for a React-based travel application called NavTourTravels using GitHub Actions and Microsoft Azure.
+
+I used GitHub for source code management and configured the workflow to trigger on code changes to the main branch, with pull requests used for code review.
+
+For continuous integration, I configured Node.js and npm to install dependencies, execute tests, and build the React application.
+
+I integrated SonarCloud for static code analysis and configured Quality Gate enforcement. I also integrated Trivy to scan Docker images for HIGH and CRITICAL vulnerabilities.
+
+For containerization, I created a multi-stage Dockerfile using Node.js for the React build and Nginx for serving the production application.
+
+Initially, I kept Docker Build, Trivy Scan, and Docker Push in separate jobs, but I encountered image availability issues because GitHub-hosted runners are isolated. I resolved this by combining those operations into one job.
+
+I used Azure Container Registry to store the Docker images and Azure Kubernetes Service to host the containerized application.
+
+For secure Azure authentication, I configured GitHub Actions OIDC federation with Microsoft Entra ID instead of storing long-lived client secrets. I also configured Azure RBAC permissions for accessing the AKS cluster.
+
+Since the AKS cluster uses Microsoft Entra ID authentication, I integrated kubelogin and configured the Kubernetes context using azure/aks-set-context.
+
+For deployment, I used Kubernetes YAML manifests and dynamically updated the container image reference using the GitHub Actions run ID. I used kubectl to apply the manifests and verify the Deployment rollout.
+
+And facing issue ImagePullBackOff bcz aks kubelet was not able to pull acr image into the container bcz of permission issue so I attached acr pull role permission to aks
+
+For scrap metrics of kubernetes service I used managed prometheus and for vizualization of metrics linked grafana with prometheus by creating seprate workspace so that I can monitor each resources in grafana and traboushoot any problem and create dashboard for better visualization of resources.
+
+Throughout the implementation, I troubleshot issues involving ESLint, SonarCloud analysis conflicts, Trivy vulnerabilities, Docker image sharing between jobs, OIDC authentication, Azure RBAC, kubelogin, and Kubernetes deployment configuration.
+
+This project gave me hands-on experience implementing and troubleshooting a CI/CD pipeline integrating GitHub Actions, Docker, SonarCloud, Trivy, Azure Container Registry, and Azure Kubernetes Service.
