@@ -1,0 +1,9 @@
+name: Add-new-runner
+
+on: 
+  workflow_dispatch:
+
+jobs:
+  runs-on: self-hosted
+  steps:
+   echo "hello worlds"
