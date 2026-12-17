@@ -168,7 +168,7 @@ jobs:
   #         kubectl rollout status deployment/travel-deployment
 
 
-  deploy:
+  Change-ImageTag-PushToGithub:
     needs: build-scan-push-image
     runs-on: ubuntu-latest
 
