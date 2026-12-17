@@ -179,3 +179,56 @@ For scrap metrics of kubernetes service I used managed prometheus and for vizual
 Throughout the implementation, I troubleshot issues involving ESLint, SonarCloud analysis conflicts, Trivy vulnerabilities, Docker image sharing between jobs, OIDC authentication, Azure RBAC, kubelogin, and Kubernetes deployment configuration.
 
 This project gave me hands-on experience implementing and troubleshooting a CI/CD pipeline integrating GitHub Actions, Docker, SonarCloud, Trivy, Azure Container Registry, and Azure Kubernetes Service.
+
+
+
+----- How I created OIDC and attach to ACR,AKS ------------------------------
+
+In my NavTourTravels CI/CD project, I configured passwordless authentication between GitHub Actions and Microsoft Azure using OpenID Connect (OIDC).
+
+First, I created an application registration in Microsoft Entra ID and configured a federated credential for my GitHub repository's main branch. I stored the Azure client ID, tenant ID, and subscription ID as GitHub Actions secrets.
+
+In my workflow, I configured `id-token: write` permission and used `azure/login@v2` to authenticate to Azure without storing a client secret.
+
+For container image publishing, I granted the GitHub Actions service principal the AcrPush role on Azure Container Registry.
+
+For AKS deployment, I assigned the Azure Kubernetes Service Cluster User Role to allow the service principal to retrieve cluster credentials. I also configured kubelogin to authenticate to the Microsoft Entra-enabled AKS cluster.
+
+During deployment, I encountered an ImagePullBackOff issue. I diagnosed it using `az aks check-acr`, which showed a 401 Unauthorized error.
+
+I identified that the AKS kubelet managed identity lacked permission to pull images from ACR. I resolved this by attaching ACR to AKS using `az aks update --attach-acr`, which assigned the AcrPull role to the kubelet identity.
+
+After resolving the authentication and authorization issues, my application Pods started successfully in AKS.
+
+This helped me understand the difference between GitHub Actions OIDC authentication, Azure RBAC permissions, and AKS kubelet image-pull permissions.
+
+
+----------- What we require login to azure if we don't use OIDC -------------------------
+
+if you don't use OIDC, you can authenticate GitHub Actions to Azure using a Service Principal with a Client Secret.
+
+1. Credentials required without OIDC
+
+You need four values:
+
+Credential	Purpose
+Client ID	Identifies your App Registration
+Tenant ID	Identifies your Microsoft Entra tenant
+Subscription ID	Identifies your Azure subscription
+Client Secret	Password used to authenticate the application
+
+Main difference: Without OIDC, you need a Client Secret.
+
+2. How to generate a Client Secret
+
+Since you already created github-actions-oidc:
+
+Open Azure Portal.
+Navigate to Microsoft Entra ID → App registrations.
+Select github-actions-oidc.
+Open Certificates & secrets.
+Select Client secrets.
+Click New client secret.
+Enter a description and select an expiration period.
+Click Add.
+Copy the secret's Value, not its Secret ID.

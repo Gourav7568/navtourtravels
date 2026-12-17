@@ -119,50 +119,88 @@ jobs:
         run: |
           docker push ${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}
 
+  # deploy:
+  #   needs: build-scan-push-image
+  #   runs-on: ubuntu-latest
+    
+  #   permissions:
+  #     id-token: write
+  #     contents: read
+    
+  #   steps:
+  #     - name: Check Code
+  #       uses: actions/checkout@v4
+
+  #     - name: Azure login
+  #       uses: azure/login@v2
+  #       with:
+  #         client-id: ${{ secrets.AZURE_CLIENT_ID }}
+  #         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+  #         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+  #     - name: Check kubectl
+  #       run: kubectl version --client
+      
+  #     - name: Install kubelogin
+  #       uses: azure/use-kubelogin@v1
+  #       with:
+  #         kubelogin-version: 'latest'
+  #       env:
+  #         GITHUB_TOKEN: ${{ github.token }}
+      
+  #     - name: Set cluster
+  #       uses: azure/aks-set-context@v4
+  #       with:
+  #         resource-group: ${{ vars.RESOURCE_GROUP }}
+  #         cluster-name: ${{ vars.CLUSTER_NAME }}
+  #         use-kubelogin: 'true'      
+      
+  #     - name: Update Manifest
+  #       run: |   # sed -> stream editor
+  #         sed -i "s|IMAGE_PLACEHOLDER|${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}|g" k8/deployment.yml
+
+  #     - name: Deploy
+  #       run: |
+  #         kubectl apply -f k8/
+
+  #     - name: Verify Rollout
+  #       run: |
+  #         kubectl rollout status deployment/travel-deployment
+
+
   deploy:
     needs: build-scan-push-image
     runs-on: ubuntu-latest
-    
+
     permissions:
-      id-token: write
-      contents: read
-    
+      contents: write
+
     steps:
-      - name: Check Code
+      - name: Checkout Code
         uses: actions/checkout@v4
-
-      - name: Azure login
-        uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ref: ${{ github.ref_name }}
 
-      - name: Check kubectl
-        run: kubectl version --client
-      
-      - name: Install kubelogin
-        uses: azure/use-kubelogin@v1
-        with:
-          kubelogin-version: 'latest'
+      - name: Update Image Tag
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-      
-      - name: Set cluster
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ vars.RESOURCE_GROUP }}
-          cluster-name: ${{ vars.CLUSTER_NAME }}
-          use-kubelogin: 'true'      
-      
-      - name: Update Manifest
-        run: |   # sed -> stream editor
-          sed -i "s|IMAGE_PLACEHOLDER|${{ vars.ACR_NAME }}.azurecr.io/navtourtravels:${{ github.run_id }}|g" k8/deployment.yml
-
-      - name: Deploy
+          ACR_NAME: ${{ vars.ACR_NAME }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          kubectl apply -f k8/
+          sed -i -E \
+            "s|(^[[:space:]]*image: ).*|\1${ACR_NAME}.azurecr.io/navtourtravels:${RUN_ID}|" \
+            k8/deployment.yml
 
-      - name: Verify Rollout
+      - name: Commit and Push Manifest
         run: |
-          kubectl rollout status deployment/travel-deployment
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add k8/deployment.yml
+
+          if git diff --cached --quiet; then
+            echo "No image changes"
+            exit 0
+          fi
+
+          git commit -m "Update NavTourTravels image to ${{ github.run_id }} [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}

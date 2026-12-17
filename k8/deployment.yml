@@ -5,7 +5,6 @@ metadata:
   labels:
     app: navtour
 spec:
-  replicas: 2
   selector:
     matchLabels:
       app: navtour
@@ -16,7 +15,7 @@ spec:
     spec:
       containers:
         - name: navtour
-          image: IMAGE_PLACEHOLDER
+          image: navtourtravels.azurecr.io/navtourtravels:48981024824
           ports:
             - containerPort: 80
 
