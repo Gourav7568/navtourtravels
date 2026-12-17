@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: navtour
-          image: navtourtravels.azurecr.io/navtourtravels:50014096108
+          image: navtourtravels.azurecr.io/navtourtravels:50036093213
           ports:
             - containerPort: 80
 
